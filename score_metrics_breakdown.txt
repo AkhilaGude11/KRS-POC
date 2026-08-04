@@ -1,0 +1,119 @@
+================================================================================
+KNOWLEDGE RETRIEVAL SERVICE (KRS) - SCORE METRICS BREAKDOWN
+================================================================================
+
+INPUT
+--------------------------------------------------------------------------------
+
+INGESTION — POST /ingest (app.py → ingestion_api.py)
+- Document File (file):
+  Uploaded via file uploader (PDF, DOCX, TXT, MD, CSV).
+
+- Document Name (document_name):
+  Text input.
+
+- Tier (tier):
+  Selectbox: Universal | Enterprise | Team.
+
+- Source (source):
+  Text input.
+
+- Source Confidence (source_confidence):
+  Slider (0.0 to 1.0, default 0.90).
+
+
+RETRIEVAL — POST /retrieve (app.py → retrieval_api.py)
+- Search Query (query):
+  Text input.
+
+- Top K (top_k):
+  Number input (min 1, max 20, default 5).
+
+
+================================================================================
+
+OUTPUT
+--------------------------------------------------------------------------------
+
+## KRS Response (JSON Fields)
+
+### A. INGESTION RESPONSE
+
+**API:** `POST /ingest`
+
+After document ingestion, KRS returns:
+
+
+```json
+{
+  "document_id": "KRS-DOC-0001",
+  "version_id": "KRS-VER-0001",
+  "chunks_stored": 42,
+  "modality_counts": {
+    "text": 30,
+    "table": 2,
+    "image": 10
+  },
+  "message": "Document ingested successfully (30 text, 2 table, 10 image)."
+}
+```
+
+
+
+
+--------------------------------------------------------------------------------
+
+### B. RETRIEVAL RESPONSE
+
+**API:** `POST /retrieve`
+
+After composite search, KRS returns:
+
+#### A. Query & Summary
+* **query** – Echo of the submitted search query.
+* **context_confidence** – Weighted confidence score (0.0–1.0). Primary trust
+  signal for downstream agents.
+* **composite_staleness** – Overall freshness summary (FDD §7.5):
+    * overall: Current | Stale | Mixed | Unknown
+    * staleness_flag: true when any chunk is stale (CAS tightens autonomy)
+    * counts: { Current, Stale, Outdated, Unknown }
+* **composite_context** – Merged, deduplicated text built from top results.
+  Primary LLM-ready context field. Carries staleness when any source chunk is stale.
+
+#### B. Result Items (results[])
+Each result may include:
+* **staleness** – Current | Stale | Outdated | Unknown
+* **staleness_flag** – Boolean signal for CAS
+* **detection_mode** – active | passive | version_superseded | none
+
+
+```json
+{
+  "query": "What are the storage choices by tier?",
+  "context_confidence": 0.85,
+  "composite_staleness": {
+    "overall": "Current",
+    "staleness_flag": false,
+    "counts": { "Current": 3, "Stale": 0, "Outdated": 0, "Unknown": 0 }
+  },
+  "composite_context": "[Table]\n| Tier | Nature | ...",
+  "results": [
+    {
+      "document": "Table: 7.2 Storage Choices by Tier\n| Tier | ...",
+      "distance": 0.12,
+      "modality": "table",
+      "staleness": "Current",
+      "metadata": {
+        "document_id": "KRS-DOC-0001",
+        "version_id": "KRS-VER-0002",
+        "tier": "Universal",
+        "source_confidence": 0.90,
+        "table_title": "7.2 Storage Choices by Tier"
+      }
+    }
+  ]
+}
+```
+
+
+================================================================================

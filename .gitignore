@@ -1,0 +1,17 @@
+.env
+!.env.example
+.venv
+venv/
+chroma_db/
+media/
+data/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.coverage
+htmlcov/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# Environment & secrets
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Media & local data
+media/
+
+# Git
+.git/
+.gitignore
+
+# Streamlit (not needed in container)
+.streamlit/
+
+# Tests & docs
+.pytest_cache/
+htmlcov/
+.coverage
+*.md
+score_metrics_breakdown.txt
+
+# OS
+.DS_Store
+Thumbs.db

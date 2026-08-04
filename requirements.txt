@@ -1,0 +1,19 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic-settings
+psycopg2-binary
+python-dotenv
+pinecone
+sentence-transformers
+open-clip-torch
+torch
+Pillow
+pymupdf
+python-docx
+pytesseract
+requests
+scikit-learn
+
+# Local UI (optional — not required in Docker microservice)
+streamlit
